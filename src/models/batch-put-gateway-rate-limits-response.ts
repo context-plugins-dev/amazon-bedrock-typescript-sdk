@@ -1,0 +1,18 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { gatewayRateLimitDetailSchema, type GatewayRateLimitDetail } from "./gateway-rate-limit-detail.js";
+
+export type BatchPutGatewayRateLimitsResponse = {
+  /** The resulting set of rate limits after the batch operation. */
+  rateLimits: GatewayRateLimitDetail[];
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const batchPutGatewayRateLimitsResponseSchema: Schema<BatchPutGatewayRateLimitsResponse> =
+  s.object<BatchPutGatewayRateLimitsResponse>(
+    {
+      rateLimits: s.array(s.lazy(() => gatewayRateLimitDetailSchema)),
+    },
+    { additionalProperties: s.json() },
+  );

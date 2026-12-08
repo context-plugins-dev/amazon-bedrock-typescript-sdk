@@ -1,0 +1,35 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import {
+  managedSearchRerankingConfigurationSchema,
+  type ManagedSearchRerankingConfiguration,
+} from "./managed-search-reranking-configuration.js";
+import { rerankingModelTypeSchema, type RerankingModelType } from "./reranking-model-type.js";
+import { retrievalFilterSchema, type RetrievalFilter } from "./retrieval-filter.js";
+
+export type ManagedSearchConfiguration = {
+  /** The number of results to retrieve. */
+  numberOfResults?: number;
+  /** Exactly one member is set. */
+  filter?: RetrievalFilter;
+  /**
+   * The type of reranking model to use when reranking results retrieved from the managed search.
+   * Use CUSTOM to specify a model, MANAGED to use the service default, or NONE to disable
+   * reranking.
+   */
+  rerankingModelType?: RerankingModelType;
+  rerankingConfiguration?: ManagedSearchRerankingConfiguration;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const managedSearchConfigurationSchema: Schema<ManagedSearchConfiguration> =
+  s.object<ManagedSearchConfiguration>(
+    {
+      numberOfResults: s.optional(s.int()),
+      filter: s.optional(s.lazy(() => retrievalFilterSchema)),
+      rerankingModelType: s.optional(s.lazy(() => rerankingModelTypeSchema)),
+      rerankingConfiguration: s.optional(s.lazy(() => managedSearchRerankingConfigurationSchema)),
+    },
+    { additionalProperties: s.json() },
+  );
